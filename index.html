@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogos de Memória para Idosos</title>
+    <style>
+        /* Estilos Gerais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e0f7fa, #bbdefb);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #1565c0;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            color: #5d99c6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* Cards de Jogos */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            height: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        
+        .card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(21, 101, 192, 0.8);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .card-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .card-content p {
+            text-align: center;
+            color: #000000;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .play-button {
+            background: #1565c0;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .play-button:hover {
+            background: #0d47a1;
+            transform: scale(1.05);
+        }
+        
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .game-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .game-card:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+        
+        .game-card:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+        
+        .game-card:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #5d99c6;
+            font-size: 1.1rem;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Jogos de Memória para Idosos</h1>
+            <p class="subtitle">Exercite sua mente com nossos jogos especialmente desenvolvidos para estimular a memória e o raciocínio</p>
+        </header>
+        
+        <div class="games-grid">
+            <!-- Jogo 1: Jogo da Memória -->
+            <div class="game-card" onclick="goToGame('jogo_da_memoria.html')">
+                <div class="card-image" style="background-color: #4fc3f7; background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdlAJ0hR3Mztol6FDBJn7s5T_O3hkwS6UVnds4uOdNUWYyUSUv69q0eBetHGRSmrQRG6VMqbski4MI6wuRrlxyfiShfvjyh3iB-j-QUw&s=10')">
+                    <div class="card-overlay">Jogo da Memória</div>
+                </div>
+                <div class="card-content">
+                    <p>Encontre os pares de cartas iguais para exercitar sua memória visual</p>
+                    <button class="play-button">Jogar Agora</button>
+                </div>
+            </div>
+            
+            <!-- Jogo 2: Encontre o Objeto
+            <div class="game-card" onclick="goToGame('encontre_objeto.html')">
+                <div class="card-image" style="background-color: #81c784; background-image: url('image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\"><rect x=\"10\" y=\"10\" width=\"80\" height=\"80\" fill=\"%232e7d32\" rx=\"10\" ry=\"10\"/><circle cx=\"50\" cy=\"30\" r=\"10\" fill=\"%23ffeb3b\"/><polygon points=\"50,50 30,70 70,70\" fill=\"%23ff9800\"/></svg>');">
+                    <div class="card-overlay">Encontre o Objeto</div>
+                </div>
+                <div class="card-content">
+                    <p>Memorize e encontre objetos em diferentes posições na tela</p>
+                    <button class="play-button">Jogar Agora</button>
+                </div>
+            </div>
+            
+            Jogo 3: Sequência de Cores
+            <div class="game-card" onclick="goToGame('sequencia_cores.html')">
+                <div class="card-image" style="background-color: #ffb74d; background-image: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\"><rect x=\"10\" y=\"10\" width=\"80\" height=\"80\" fill=\"%23e65100\" rx=\"10\" ry=\"10\"/><circle cx=\"25\" cy=\"30\" r=\"12\" fill=\"%23f44336\"/><circle cx=\"50\" cy=\"30\" r=\"12\" fill=\"%234caf50\"/><circle cx=\"75\" cy=\"30\" r=\"12\" fill=\"%232196f3\"/><circle cx=\"25\" cy=\"70\" r=\"12\" fill=\"%23ffeb3b\"/><circle cx=\"50\" cy=\"70\" r=\"12\" fill=\"%239c27b0\"/><circle cx=\"75\" cy=\"70\" r=\"12\" fill=\"%2300bcd4\"/></svg>');">
+                    <div class="card-overlay">Sequência de Cores</div>
+                </div>
+                <div class="card-content">
+                    <p>Repita a sequência de cores mostrada para testar sua memória</p>
+                    <button class="play-button">Jogar Agora</button>
+                </div>
+            </div>
+            
+            Jogo 4: Memória de Palavras
+            <div class="game-card" onclick="goToGame('memoria_palavras.html')">
+                <div class="card-image" style="background-color: #ba68c8; background-image: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\"><rect x=\"10\" y=\"10\" width=\"80\" height=\"80\" fill=\"%236a1b9a\" rx=\"10\" ry=\"10\"/><text x=\"50\" y=\"40\" font-family=\"Arial\" font-size=\"14\" fill=\"white\" text-anchor=\"middle\">CASA</text><text x=\"50\" y=\"60\" font-family=\"Arial\" font-size=\"14\" fill=\"white\" text-anchor=\"middle\">MESA</text><text x=\"50\" y=\"80\" font-family=\"Arial\" font-size=\"14\" fill=\"white\" text-anchor=\"middle\">SOL</text></svg>');">
+                    <div class="card-overlay">Memória de Palavras</div>
+                </div>
+                <div class="card-content">
+                    <p>Memorize palavras e associe-as com suas correspondentes</p>
+                    <button class="play-button">Jogar Agora</button>
+                </div>
+            </div> -->
+        </div>
+        
+        <footer>
+            <p>Desenvolvido com carinho para estimular a memória e o bem-estar</p>
+        </footer>
+    </div>
+
+    <script>
+        // Função para redirecionar para a página do jogo
+        function goToGame(page) {
+            window.location.href = page;
+        }
+        
+        // Adicionar efeito de clique nos cards
+        document.querySelectorAll('.game-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 200);
+            });
+        });
+        
+        // Efeito de digitação no título
+        const title = document.querySelector('h1');
+        const originalText = title.textContent;
+        title.textContent = '';
+        
+        let i = 0;
+        const typeWriter = () => {
+            if (i < originalText.length) {
+                title.textContent += originalText.charAt(i);
+                i++;
+                setTimeout(typeWriter, 100);
+            }
+        };
+        
+        // Iniciar efeito de digitação após um breve delay
+        setTimeout(typeWriter, 500);
+    </script>
+</body>
+</html>

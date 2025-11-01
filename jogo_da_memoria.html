@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Memória</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e0f7fa, #bbdefb);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: #1565c0;
+        }
+        
+        .game-info {
+            display: flex;
+            gap: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .score, .moves {
+            background: #1565c0;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .back-button {
+            background: #5d99c6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .back-button:hover {
+            background: #1565c0;
+            transform: scale(1.05);
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 0 auto;
+            max-width: 600px;
+        }
+        
+        .card {
+            height: 120px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card-front {
+            background: #1565c0;
+            color: white;
+            font-size: 2.5rem;
+        }
+        
+        .card-back {
+            background: white;
+            transform: rotateY(180deg);
+            flex-direction: column;
+            padding: 10px;
+        }
+        
+        .card-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 5px;
+        }
+        
+        .card-name {
+            font-size: 1rem;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .card.matched .card-back {
+            background: #81c784;
+            animation: pulse 0.5s;
+        }
+        
+        @keyframes pulse {
+            0% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.1); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+        
+        .card.error {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .message {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 1.5rem;
+            color: #1565c0;
+            min-height: 40px;
+        }
+        
+        /* Pop-up de vitória */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .popup-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .win-popup {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        
+        .popup-overlay.active .win-popup {
+            transform: scale(1);
+        }
+        
+        .win-popup h2 {
+            font-size: 2.5rem;
+            color: #1565c0;
+            margin-bottom: 20px;
+        }
+        
+        .win-popup p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #555;
+        }
+        
+        .restart-button {
+            background: #1565c0;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .restart-button:hover {
+            background: #0d47a1;
+            transform: scale(1.05);
+        }
+        
+        @media (max-width: 768px) {
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .game-board {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card {
+                height: 100px;
+            }
+            
+            .card-image {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .card-name {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button class="back-button" onclick="goBack()">← Voltar ao Menu</button>
+            <h1>Jogo da Memória</h1>
+            <div class="game-info">
+                <div class="score">Acertos: <span id="score">0</span></div>
+                <div class="moves">Movimentos: <span id="moves">0</span></div>
+            </div>
+        </header>
+        
+        <div class="game-board" id="game-board">
+            <!-- As cartas serão geradas pelo JavaScript -->
+        </div>
+        
+        <div class="message" id="message"></div>
+        
+        <!-- Pop-up de vitória -->
+        <div class="popup-overlay" id="popup-overlay">
+            <div class="win-popup">
+                <h2>Parabéns! Você completou o jogo!</h2>
+                <p>Você fez <span id="final-moves">0</span> movimentos</p>
+                <button class="restart-button" onclick="restartGame()">Jogar Novamente</button>
+                <br>
+                <button class="restart-button" onclick="goBack()">Voltar ao Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configurações do jogo com imagens reais
+        const cardValues = [
+            { 
+                name: "Maçã", 
+                image: "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=150&h=150&fit=crop&crop=center" 
+            },
+            { 
+                name: "Banana", 
+                image: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=150&h=150&fit=crop&crop=center" 
+            },
+            { 
+                name: "Cereja", 
+                image: "https://images.unsplash.com/photo-1528821128474-27f963b062bf?w=150&h=150&fit=crop&crop=center" 
+            },
+            { 
+                name: "Uva", 
+                image: "https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=150&h=150&fit=crop&crop=center" 
+            },
+            { 
+                name: "Laranja", 
+                image: "https://images.unsplash.com/photo-1547514701-42782101795e?w=150&h=150&fit=crop&crop=center" 
+            },
+            { 
+                name: "Morango", 
+                image: "https://images.unsplash.com/photo-1464454709131-ffd692591ee5?w=150&h=150&fit=crop&crop=center" 
+            },
+            { 
+                name: "Abacaxi", 
+                image: "https://images.unsplash.com/photo-1550258987-190a2d41a8ba?w=150&h=150&fit=crop&crop=center" 
+            },
+            { 
+                name: "Melancia", 
+                image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=150&h=150&fit=crop&crop=center" 
+            }
+        ];
+        
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let score = 0;
+        let canFlip = true;
+        
+        // Elementos DOM
+        const gameBoard = document.getElementById('game-board');
+        const scoreElement = document.getElementById('score');
+        const movesElement = document.getElementById('moves');
+        const messageElement = document.getElementById('message');
+        const popupOverlay = document.getElementById('popup-overlay');
+        const finalMovesElement = document.getElementById('final-moves');
+        
+        // Inicializar o jogo
+        function initGame() {
+            // Duplicar e embaralhar os valores das cartas
+            cards = [...cardValues, ...cardValues];
+            shuffleArray(cards);
+            
+            // Limpar o tabuleiro
+            gameBoard.innerHTML = '';
+            
+            // Criar as cartas
+            cards.forEach((value, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.index = index;
+                card.dataset.name = value.name;
+                
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">?</div>
+                        <div class="card-back">
+                            <img src="${value.image}" alt="${value.name}" class="card-image">
+                            <div class="card-name">${value.name}</div>
+                        </div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', flipCard);
+                gameBoard.appendChild(card);
+            });
+            
+            // Reiniciar variáveis do jogo
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            score = 0;
+            canFlip = true;
+            
+            // Atualizar a interface
+            updateGameInfo();
+            messageElement.textContent = 'Encontre todos os pares!';
+            popupOverlay.classList.remove('active');
+        }
+        
+        // Embaralhar array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        
+        // Virar carta
+        function flipCard() {
+            if (!canFlip) return;
+            if (this.classList.contains('flipped')) return;
+            if (flippedCards.length >= 2) return;
+            
+            this.classList.add('flipped');
+            flippedCards.push(this);
+            
+            // Mostrar o nome do objeto quando a carta é virada
+            const cardName = this.dataset.name;
+            messageElement.textContent = `Você virou: ${cardName}`;
+            
+            if (flippedCards.length === 2) {
+                moves++;
+                updateGameInfo();
+                checkMatch();
+            }
+        }
+        
+        // Verificar se as cartas viradas são iguais
+        function checkMatch() {
+            canFlip = false;
+            const card1 = flippedCards[0];
+            const card2 = flippedCards[1];
+            
+            if (card1.dataset.name === card2.dataset.name) {
+                // Par encontrado
+                setTimeout(() => {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    matchedPairs++;
+                    score++;
+                    updateGameInfo();
+                    
+                    messageElement.textContent = 'Par encontrado!';
+                    
+                    flippedCards = [];
+                    canFlip = true;
+                    
+                    // Verificar se o jogo terminou
+                    if (matchedPairs === cardValues.length) {
+                        endGame();
+                    }
+                }, 500);
+            } else {
+                // Par não encontrado
+                setTimeout(() => {
+                    card1.classList.add('error');
+                    card2.classList.add('error');
+                    
+                    messageElement.textContent = 'Tente novamente!';
+                    
+                    setTimeout(() => {
+                        card1.classList.remove('flipped', 'error');
+                        card2.classList.remove('flipped', 'error');
+                        flippedCards = [];
+                        canFlip = true;
+                    }, 1000);
+                }, 500);
+            }
+        }
+        
+        // Atualizar informações do jogo
+        function updateGameInfo() {
+            scoreElement.textContent = score;
+            movesElement.textContent = moves;
+        }
+        
+        // Finalizar o jogo
+        function endGame() {
+            setTimeout(() => {
+                messageElement.textContent = '';
+                finalMovesElement.textContent = moves;
+                popupOverlay.classList.add('active');
+            }, 1000);
+        }
+        
+        // Reiniciar o jogo
+        function restartGame() {
+            initGame();
+        }
+        
+        // Voltar ao menu
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+        
+        // Inicializar o jogo quando a página carregar
+        window.onload = initGame;
+    </script>
+</body>
+</html>
